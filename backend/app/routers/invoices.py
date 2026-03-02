@@ -77,18 +77,15 @@ async def create_invoice(
             detail=f"Invoice already exists for {invoice_data.period_month}"
         )
     
-    # Parse month
+    # Parse month (used for selecting entries for billing period)
     year, month = map(int, invoice_data.period_month.split("-"))
-    
-    # Invoice date is first of the month (or today if creating for current month)
-    today = date.today()
-    if year == today.year and month == today.month:
-        invoice_date = today
-    else:
-        invoice_date = date(year, month, 1)
-    
-    # Due date is 14 days after invoice date
-    due_date = invoice_date + timedelta(days=14)
+
+    # Use explicit invoice date when provided, otherwise default to today.
+    # This avoids invoices appearing one month in the past when billing a previous month.
+    invoice_date = invoice_data.invoice_date or date.today()
+
+    # Due date is 1 week after invoice date
+    due_date = invoice_date + timedelta(days=7)
     
     # Generate invoice number
     invoice_number = generate_invoice_number(db, current_user.id)
@@ -223,9 +220,6 @@ async def delete_invoice(
     
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
-    
-    if invoice.status == "finalized":
-        raise HTTPException(status_code=400, detail="Cannot delete finalized invoice")
     
     # Unlink time entries
     for entry in invoice.time_entries:

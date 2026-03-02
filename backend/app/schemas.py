@@ -139,6 +139,7 @@ class InvoiceItemResponse(BaseModel):
 # Invoice schemas
 class InvoiceCreate(BaseModel):
     period_month: str  # YYYY-MM
+    invoice_date: Optional[date] = None
     language: str = "fi"
     notes: Optional[str] = None
 

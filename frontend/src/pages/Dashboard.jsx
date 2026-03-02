@@ -329,6 +329,7 @@ export default function Dashboard() {
       const invoice = await invoicesAPI.create({
         period_month: currentMonth,
         language: 'fi',
+        invoice_date: format(new Date(), 'yyyy-MM-dd'),
       });
       loadMonth();
       alert(`Lasku ${invoice.invoice_number} luotu!`);
