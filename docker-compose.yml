@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: invoice-tool-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////data/invoice_tool.db
+      SECRET_KEY: ${SECRET_KEY:-change-this-secret-key}
+    volumes:
+      - invoice_tool_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: invoice-tool-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  invoice_tool_data:
